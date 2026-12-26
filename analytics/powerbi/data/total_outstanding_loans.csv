@@ -1,0 +1,23 @@
+snapshot_date,branch,loan_category,dpd_bucket,is_npl,account_count,outstanding_principal_lkr,outstanding_interest_lkr,outstanding_penalty_lkr,total_outstanding_lkr
+2026-12-26,Head Office,Personal Loan,Current (0d),0,245,42600000,6180000,0,48780000
+2026-12-26,Head Office,Personal Loan,1-30 DPD,0,12,2150000,340000,42000,2532000
+2026-12-26,Head Office,Housing Loan,Current (0d),0,88,68400000,11240000,0,79640000
+2026-12-26,Head Office,Auto Finance,Current (0d),0,114,31200000,4820000,0,36020000
+2026-12-26,Colombo Fort,SME Working Capital,Current (0d),0,64,54800000,8910000,0,63710000
+2026-12-26,Colombo Fort,SME Working Capital,1-30 DPD,0,9,7920000,1410000,198000,9528000
+2026-12-26,Colombo Fort,SME Working Capital,31-60 DPD,0,5,4210000,790000,245000,5245000
+2026-12-26,Colombo Fort,SME Working Capital,90+ DPD (NPL),1,2,1640000,380000,164000,2184000
+2026-12-26,Kandy City,Personal Loan,Current (0d),0,168,24100000,3420000,0,27520000
+2026-12-26,Kandy City,Personal Loan,31-60 DPD,0,6,980000,165000,58000,1203000
+2026-12-26,Kandy City,Housing Loan,Current (0d),0,42,31800000,5290000,0,37090000
+2026-12-26,Kandy City,Education Loan,Current (0d),0,76,12400000,1180000,0,13580000
+2026-12-26,Galle Branch,Auto Finance,Current (0d),0,82,22600000,3490000,0,26090000
+2026-12-26,Galle Branch,Auto Finance,1-30 DPD,0,5,1480000,230000,29600,1739600
+2026-12-26,Galle Branch,Housing Loan,Current (0d),0,31,24900000,4110000,0,29010000
+2026-12-26,Negombo,Personal Loan,Current (0d),0,112,16800000,2410000,0,19210000
+2026-12-26,Negombo,Personal Loan,61-90 DPD,0,4,640000,118000,48000,806000
+2026-12-26,Negombo,SME Working Capital,Current (0d),0,28,19400000,3120000,0,22520000
+2026-12-26,Kurunegala,Personal Loan,Current (0d),0,95,13400000,1980000,0,15380000
+2026-12-26,Kurunegala,Personal Loan,31-60 DPD,0,7,1120000,192000,67200,1379200
+2026-12-26,Kurunegala,Auto Finance,61-90 DPD,0,3,890000,162000,53400,1105400
+2026-12-26,Kurunegala,Personal Loan,90+ DPD (NPL),1,5,940000,210000,94000,1244000

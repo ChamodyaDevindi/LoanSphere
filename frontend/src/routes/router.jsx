@@ -10,82 +10,31 @@ import { LoanApplicationsPage } from '../features/applications/LoanApplicationsP
 import { LoanApprovalsPage } from '../features/approvals/LoanApprovalsPage';
 import { ActiveLoansPage } from '../features/loans/ActiveLoansPage';
 import { RepaymentsPage } from '../features/repayments/RepaymentsPage';
-import { PlaceholderPage } from '../pages/PlaceholderPage';
+import { FinancialAnalyticsPage } from '../features/analytics/FinancialAnalyticsPage';
+import { ReportsPage } from '../features/reports/ReportsPage';
+import { UserManagementPage } from '../features/users/UserManagementPage';
 
 export const router = createBrowserRouter([
   {
     path: '/login',
     element: <AuthLayout />,
-    children: [
-      {
-        index: true,
-        element: <LoginPage />,
-      },
-    ],
+    children: [{ index: true, element: <LoginPage /> }],
   },
   {
     path: '/',
     element: <AppShell />,
     children: [
       { index: true, element: <DashboardPage /> },
-      {
-        path: 'customers',
-        element: <CustomerManagementPage />,
-      },
-      {
-        path: 'customers/:customerId',
-        element: <CustomerDetailsPage />,
-      },
-      {
-        path: 'applications',
-        element: <LoanApplicationsPage />,
-      },
-      {
-        path: 'approvals',
-        element: <LoanApprovalsPage />,
-      },
-      {
-        path: 'loans',
-        element: <ActiveLoansPage />,
-      },
-      {
-        path: 'repayments',
-        element: <RepaymentsPage />,
-      },
-      {
-        path: 'analytics',
-        element: (
-          <PlaceholderPage
-            title="Financial Analytics"
-            description="Deep PAR aging, vintage trends, yield analysis, and Power BI integration."
-            phase="Step 6"
-          />
-        ),
-      },
-      {
-        path: 'reports',
-        element: (
-          <PlaceholderPage
-            title="Reports"
-            description="Downloadable PDF/CSV portfolio statements, arrears, and audit reports."
-            phase="Step 6"
-          />
-        ),
-      },
-      {
-        path: 'users',
-        element: (
-          <PlaceholderPage
-            title="User Management"
-            description="Staff accounts, role-based access control, and branch assignments."
-            phase="Step 6"
-          />
-        ),
-      },
-      {
-        path: 'settings/profile',
-        element: <ProfileSettingsPage />,
-      },
+      { path: 'customers', element: <CustomerManagementPage /> },
+      { path: 'customers/:customerId', element: <CustomerDetailsPage /> },
+      { path: 'applications', element: <LoanApplicationsPage /> },
+      { path: 'approvals', element: <LoanApprovalsPage /> },
+      { path: 'loans', element: <ActiveLoansPage /> },
+      { path: 'repayments', element: <RepaymentsPage /> },
+      { path: 'analytics', element: <FinancialAnalyticsPage /> },
+      { path: 'reports', element: <ReportsPage /> },
+      { path: 'users', element: <UserManagementPage /> },
+      { path: 'settings/profile', element: <ProfileSettingsPage /> },
     ],
   },
 ]);

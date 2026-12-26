@@ -2,7 +2,7 @@
 
 A banking-style full-stack portfolio application designed for **Banking IT & FinTech** workflows: customer onboarding & KYC, loan origination, Maker-Checker approvals, exact amortization scheduling, waterfall repayment allocation, append-only ledger reversals, and financial analytics.
 
-> **Current Status:** Frontend UI **Steps 1–5 complete** (running on realistic in-memory mock data). Step 6 (Analytics, Reports & User Management), Spring Boot 3 REST API, MySQL 8/Flyway schema, and Power BI dashboards are planned next.
+> **Current Status:** All **12 Frontend UI pages (Steps 1–6) are complete** (running on realistic in-memory mock data). Next phases: Spring Boot 3 REST API, MySQL 8/Flyway schema, and Power BI dashboards.
 
 ---
 
@@ -79,6 +79,6 @@ npm run build
 - [x] **Step 3:** Customer Management & Customer Details (KYC)
 - [x] **Step 4:** Loan Applications (EMI/DTI engine) & Maker-Checker Approvals
 - [x] **Step 5:** Active Loans (amortization schedules) & Repayments (waterfall ledger & reversals)
-- [ ] **Step 6:** Financial Analytics, Reports & User Management UI
+- [x] **Step 6:** Financial Analytics, Reports & User Management UI
 - [ ] **Backend:** Spring Boot 3 REST API, Spring Security JWT, MySQL 8 + Flyway migrations
 - [ ] **BI Layer:** Masked MySQL analytical views & Power BI dashboard
