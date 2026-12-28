@@ -63,6 +63,9 @@ public class LoanApplication {
     @Column(name = "approved_rate", precision = 7, scale = 4)
     private BigDecimal approvedRate;
 
+    @Column(name = "approved_tenure_months")
+    private Integer approvedTenureMonths;
+
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "created_by", nullable = false)
     private User createdBy;
@@ -128,6 +131,10 @@ public class LoanApplication {
     public void setApprovedAmount(BigDecimal approvedAmount) { this.approvedAmount = approvedAmount; }
     public BigDecimal getApprovedRate() { return approvedRate; }
     public void setApprovedRate(BigDecimal approvedRate) { this.approvedRate = approvedRate; }
+    public Integer getApprovedTenureMonths() { return approvedTenureMonths; }
+    public void setApprovedTenureMonths(Integer approvedTenureMonths) {
+        this.approvedTenureMonths = approvedTenureMonths;
+    }
     public User getCreatedBy() { return createdBy; }
     public void setCreatedBy(User createdBy) { this.createdBy = createdBy; }
     public User getDecidedBy() { return decidedBy; }
