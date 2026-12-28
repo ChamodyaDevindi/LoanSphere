@@ -1,0 +1,6 @@
+product_code,loan_category,interest_method,active_loans,disbursed_total_lkr,outstanding_total_lkr,avg_ticket_size_lkr,avg_interest_rate_pct,ytd_interest_income_lkr,par_30_plus_pct,npl_90_plus_pct
+HL-01,Housing Loan,REDUCING_BALANCE,161,162400000,145740000,1008696,12.25,11420000,1.4,0.4
+SME-01,SME Working Capital,REDUCING_BALANCE,108,124800000,103187000,1155556,16.25,10860000,6.8,2.1
+AF-01,Auto Finance,REDUCING_BALANCE,204,98200000,64955000,481373,13.75,7140000,3.2,0.8
+PL-01,Personal Loan,REDUCING_BALANCE,575,74600000,116818200,129739,14.50,8290000,4.5,1.2
+ED-01,Education Loan,FLAT_RATE,76,26500000,13580000,348684,9.50,1090000,1.1,0.2
