@@ -181,10 +181,10 @@ public class LoanService {
         LocalDate disbursedDate
     ) {
         LoanType loanType = application.getLoanType();
-        BigDecimal processingFee = application.getApprovedAmount()
-            .multiply(loanType.getProcessingFeePct())
-            .divide(ONE_HUNDRED, 2, RoundingMode.HALF_EVEN)
-            .setScale(4, RoundingMode.HALF_EVEN);
+        BigDecimal processingFee = financialCalculator.calculateProcessingFee(
+            application.getApprovedAmount(),
+            loanType.getProcessingFeePct()
+        );
 
         Loan loan = new Loan();
         loan.setLoanNo(generateLoanNumber());

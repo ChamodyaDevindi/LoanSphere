@@ -63,12 +63,13 @@ public class LoanFinancialCalculator {
         validateLoanInputs(principal, annualInterestRate, tenureMonths, interestMethod, disbursedDate);
 
         BigDecimal cleanPrincipal = roundCurrency(principal);
+        BigDecimal normalizedRate = normalizeAnnualInterestRate(annualInterestRate);
         BigDecimal monthlyInstallment = calculateMonthlyInstallment(
-            cleanPrincipal, annualInterestRate, tenureMonths, interestMethod
+            cleanPrincipal, normalizedRate, tenureMonths, interestMethod
         );
 
         List<ScheduleInstallment> schedule = generateSchedule(
-            cleanPrincipal, annualInterestRate, tenureMonths, interestMethod, disbursedDate, monthlyInstallment
+            cleanPrincipal, normalizedRate, tenureMonths, interestMethod, disbursedDate, monthlyInstallment
         );
 
         BigDecimal totalInterest = schedule.stream()
@@ -81,7 +82,7 @@ public class LoanFinancialCalculator {
 
         return new LoanCalculationSummary(
             cleanPrincipal,
-            annualInterestRate.setScale(4, BANKING_ROUNDING),
+            normalizedRate,
             tenureMonths,
             interestMethod,
             monthlyInstallment,
@@ -106,22 +107,23 @@ public class LoanFinancialCalculator {
 
         BigDecimal p = roundCurrency(principal);
         BigDecimal n = BigDecimal.valueOf(tenureMonths);
+        BigDecimal normalizedRate = normalizeAnnualInterestRate(annualInterestRate);
 
-        if (annualInterestRate.compareTo(BigDecimal.ZERO) == 0) {
+        if (normalizedRate.compareTo(BigDecimal.ZERO) == 0) {
             return p.divide(n, CURRENCY_SCALE, BANKING_ROUNDING);
         }
 
         if (interestMethod == InterestMethod.FLAT_RATE) {
             BigDecimal years = n.divide(MONTHS_PER_YEAR, HIGH_PRECISION);
             BigDecimal totalInterest = p
-                .multiply(annualInterestRate, HIGH_PRECISION)
+                .multiply(normalizedRate, HIGH_PRECISION)
                 .divide(ONE_HUNDRED, HIGH_PRECISION)
                 .multiply(years, HIGH_PRECISION);
             return p.add(totalInterest, HIGH_PRECISION).divide(n, CURRENCY_SCALE, BANKING_ROUNDING);
         }
 
         // Reducing Balance: EMI = P * [ r * (1 + r)^n ] / [ (1 + r)^n - 1 ]
-        BigDecimal r = annualInterestRate
+        BigDecimal r = normalizedRate
             .divide(ONE_HUNDRED, HIGH_PRECISION)
             .divide(MONTHS_PER_YEAR, HIGH_PRECISION);
 
@@ -147,17 +149,20 @@ public class LoanFinancialCalculator {
         Objects.requireNonNull(monthlyInstallment, "Monthly installment is required.");
 
         BigDecimal openingBalance = roundCurrency(principal);
-        BigDecimal monthlyRate = annualInterestRate
+        BigDecimal normalizedRate = normalizeAnnualInterestRate(annualInterestRate);
+        BigDecimal monthlyRate = normalizedRate
             .divide(ONE_HUNDRED, HIGH_PRECISION)
             .divide(MONTHS_PER_YEAR, HIGH_PRECISION);
 
         BigDecimal flatMonthlyInterest = BigDecimal.ZERO.setScale(CURRENCY_SCALE, BANKING_ROUNDING);
-        if (interestMethod == InterestMethod.FLAT_RATE && annualInterestRate.compareTo(BigDecimal.ZERO) > 0) {
+        BigDecimal targetFlatInterest = BigDecimal.ZERO.setScale(CURRENCY_SCALE, BANKING_ROUNDING);
+        if (interestMethod == InterestMethod.FLAT_RATE && normalizedRate.compareTo(BigDecimal.ZERO) > 0) {
             BigDecimal years = BigDecimal.valueOf(tenureMonths).divide(MONTHS_PER_YEAR, HIGH_PRECISION);
             BigDecimal totalFlatInterest = openingBalance
-                .multiply(annualInterestRate, HIGH_PRECISION)
+                .multiply(normalizedRate, HIGH_PRECISION)
                 .divide(ONE_HUNDRED, HIGH_PRECISION)
                 .multiply(years, HIGH_PRECISION);
+            targetFlatInterest = roundCurrency(totalFlatInterest);
             flatMonthlyInterest = roundCurrency(
                 totalFlatInterest.divide(BigDecimal.valueOf(tenureMonths), HIGH_PRECISION)
             );
@@ -165,14 +170,21 @@ public class LoanFinancialCalculator {
 
         List<ScheduleInstallment> rows = new ArrayList<>(tenureMonths);
         BigDecimal zero = BigDecimal.ZERO.setScale(CURRENCY_SCALE, BANKING_ROUNDING);
+        BigDecimal accumulatedFlatInterest = zero;
 
         for (int i = 1; i <= tenureMonths; i++) {
             boolean isFinal = (i == tenureMonths);
             LocalDate dueDate = disbursedDate.plusMonths(i);
 
-            BigDecimal interestDue = (interestMethod == InterestMethod.FLAT_RATE)
-                ? flatMonthlyInterest
-                : roundCurrency(openingBalance.multiply(monthlyRate, HIGH_PRECISION));
+            BigDecimal interestDue;
+            if (interestMethod == InterestMethod.FLAT_RATE) {
+                interestDue = isFinal
+                    ? targetFlatInterest.subtract(accumulatedFlatInterest)
+                    : flatMonthlyInterest;
+                accumulatedFlatInterest = accumulatedFlatInterest.add(interestDue);
+            } else {
+                interestDue = roundCurrency(openingBalance.multiply(monthlyRate, HIGH_PRECISION));
+            }
 
             BigDecimal principalDue;
             if (isFinal) {
@@ -209,6 +221,28 @@ public class LoanFinancialCalculator {
         }
 
         return rows;
+    }
+
+    /**
+     * Calculates the processing fee at the four-decimal contract precision.
+     */
+    public BigDecimal calculateProcessingFee(
+        BigDecimal principal,
+        BigDecimal processingFeePct
+    ) {
+        if (principal == null || principal.compareTo(BigDecimal.ZERO) <= 0) {
+            throw new IllegalArgumentException("Loan principal must be greater than zero.");
+        }
+        if (processingFeePct == null
+            || processingFeePct.compareTo(BigDecimal.ZERO) < 0
+            || processingFeePct.compareTo(ONE_HUNDRED) > 0) {
+            throw new IllegalArgumentException("Processing fee percentage must be between 0% and 100%.");
+        }
+
+        return principal
+            .multiply(processingFeePct, HIGH_PRECISION)
+            .divide(ONE_HUNDRED, HIGH_PRECISION)
+            .setScale(4, BANKING_ROUNDING);
     }
 
     /**
@@ -352,5 +386,9 @@ public class LoanFinancialCalculator {
 
     public BigDecimal roundCurrency(BigDecimal value) {
         return value.setScale(CURRENCY_SCALE, BANKING_ROUNDING);
+    }
+
+    private BigDecimal normalizeAnnualInterestRate(BigDecimal annualInterestRate) {
+        return annualInterestRate.setScale(4, BANKING_ROUNDING);
     }
 }

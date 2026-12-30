@@ -95,6 +95,92 @@ class LoanFinancialCalculatorTest {
     }
 
     @Test
+    void flatRateLoan_reconcilesFinalInterestToExactRoundedTotal() {
+        LoanCalculationSummary summary = calculator.calculateLoan(
+            new BigDecimal("1000.00"),
+            new BigDecimal("5.00"),
+            7,
+            InterestMethod.FLAT_RATE,
+            LocalDate.of(2026, 1, 1)
+        );
+
+        assertEquals(new BigDecimal("147.02"), summary.monthlyInstallment());
+        assertEquals(new BigDecimal("29.17"), summary.totalInterest());
+        assertEquals(new BigDecimal("1029.17"), summary.totalRepayment());
+
+        BigDecimal principalSum = summary.schedule().stream()
+            .map(ScheduleInstallment::principalDue)
+            .reduce(BigDecimal.ZERO, BigDecimal::add);
+        BigDecimal interestSum = summary.schedule().stream()
+            .map(ScheduleInstallment::interestDue)
+            .reduce(BigDecimal.ZERO, BigDecimal::add);
+        BigDecimal repaymentSum = summary.schedule().stream()
+            .map(ScheduleInstallment::totalDue)
+            .reduce(BigDecimal.ZERO, BigDecimal::add);
+
+        assertEquals(new BigDecimal("1000.00"), principalSum);
+        assertEquals(new BigDecimal("29.17"), interestSum);
+        assertEquals(new BigDecimal("1029.17"), repaymentSum);
+        assertEquals(new BigDecimal("142.90"), summary.schedule().get(6).principalDue());
+        assertEquals(new BigDecimal("4.15"), summary.schedule().get(6).interestDue());
+        assertEquals(BigDecimal.ZERO.setScale(2), summary.schedule().get(6).closingBalance());
+    }
+
+    @Test
+    void annualInterestRate_normalizesToFourDecimalPlacesBeforeCalculations() {
+        LoanCalculationSummary rawRateSummary = calculator.calculateLoan(
+            new BigDecimal("1000.00"),
+            new BigDecimal("12.34567"),
+            12,
+            InterestMethod.REDUCING_BALANCE,
+            LocalDate.of(2026, 1, 1)
+        );
+        LoanCalculationSummary normalizedRateSummary = calculator.calculateLoan(
+            new BigDecimal("1000.00"),
+            new BigDecimal("12.3457"),
+            12,
+            InterestMethod.REDUCING_BALANCE,
+            LocalDate.of(2026, 1, 1)
+        );
+
+        assertEquals(new BigDecimal("12.3457"), rawRateSummary.annualInterestRate());
+        assertEquals(normalizedRateSummary, rawRateSummary);
+    }
+
+    @Test
+    void processingFee_preservesFourDecimalPrecision() {
+        assertEquals(
+            new BigDecimal("12.5001"),
+            calculator.calculateProcessingFee(
+                new BigDecimal("1000.01"),
+                new BigDecimal("1.25")
+            )
+        );
+        assertEquals(
+            new BigDecimal("0.0000"),
+            calculator.calculateProcessingFee(
+                new BigDecimal("1000.00"),
+                BigDecimal.ZERO
+            )
+        );
+    }
+
+    @Test
+    void dueDatesAndMaturityDate_handleEndOfMonthClamping() {
+        LoanCalculationSummary summary = calculator.calculateLoan(
+            new BigDecimal("1000.00"),
+            BigDecimal.ZERO,
+            2,
+            InterestMethod.REDUCING_BALANCE,
+            LocalDate.of(2026, 1, 31)
+        );
+
+        assertEquals(LocalDate.of(2026, 2, 28), summary.schedule().get(0).dueDate());
+        assertEquals(LocalDate.of(2026, 3, 31), summary.schedule().get(1).dueDate());
+        assertEquals(summary.maturityDate(), summary.schedule().get(1).dueDate());
+    }
+
+    @Test
     void outstandingBalanceAndOverdueTracking_accruePenaltyAfterGracePeriod() {
         LoanCalculationSummary summary = calculator.calculateLoan(
             new BigDecimal("100000.00"),
